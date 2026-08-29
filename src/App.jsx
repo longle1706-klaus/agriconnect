@@ -27,6 +27,19 @@ const DEFAULT_SOURCES = [
   // Partner verification
   { id: "opencorp", name: "OpenCorporates", url: "opencorporates.com", market: "Global", category: "partner", domain: ".com" },
   { id: "dnb", name: "Dun & Bradstreet", url: "dnb.com", market: "Global", category: "partner", domain: ".com" },
+  // ── HALAL MARKETS (added based on user feedback) ──
+  // Malaysia
+  { id: "jakim", name: "JAKIM Malaysia", url: "halal.gov.my", market: "Halal", category: "regulations", domain: ".gov.my" },
+  // Indonesia
+  { id: "mui", name: "MUI Indonesia", url: "halalmui.org", market: "Halal", category: "regulations", domain: ".org" },
+  { id: "bpjph", name: "BPJPH Indonesia", url: "bpjph.halal.go.id", market: "Halal", category: "regulations", domain: ".go.id" },
+  // Middle East
+  { id: "sfda", name: "SFDA Saudi Arabia", url: "sfda.gov.sa", market: "Halal", category: "regulations", domain: ".gov.sa" },
+  { id: "esma", name: "ESMA UAE", url: "esma.gov.ae", market: "Halal", category: "regulations", domain: ".gov.ae" },
+  { id: "gso", name: "GSO Gulf Standards", url: "gso.org.sa", market: "Halal", category: "regulations", domain: ".org.sa" },
+  // International Halal
+  { id: "smiic", name: "SMIIC (OIC Standards)", url: "smiic.org", market: "Halal", category: "regulations", domain: ".org" },
+  { id: "halal_vn", name: "Halal Vietnam", url: "halal.gov.vn", market: "Halal", category: "regulations", domain: ".gov.vn" },
 ];
 
 // ─── CATEGORIES ─────────────────────────────────────────────────────────────
@@ -44,13 +57,15 @@ const CATEGORIES = {
         "Quy định nhập khẩu trái cây sấy vào Nhật Bản 2025?",
         "Tiêu chuẩn EU cho thực phẩm từ gạo xuất khẩu?",
         "Yêu cầu nhãn mác sản phẩm nông sản vào thị trường Mỹ?",
-        "Thuế quan nhập khẩu trái cây chế biến vào Trung Quốc?",
+        "Quy trình xin chứng nhận Halal JAKIM cho trái cây sấy xuất Malaysia?",
+        "Yêu cầu nhập khẩu thực phẩm Halal vào Saudi Arabia 2025?",
       ],
       en: [
         "Import regulations for dried fruits into Japan 2025?",
         "EU standards for rice-based food exports?",
         "Labeling requirements for agricultural products in the US?",
-        "Import tariffs for processed fruits into China?",
+        "JAKIM Halal certification process for dried fruit products in Malaysia?",
+        "Halal food import requirements into Saudi Arabia 2025?",
       ],
     },
   },
@@ -67,13 +82,13 @@ const CATEGORIES = {
         "Kiểm tra uy tín công ty nhập khẩu Yamamoto Foods Nhật Bản?",
         "Tìm nhà phân phối thực phẩm hữu cơ tại Đức?",
         "Công ty Việt Nam nào đang làm việc với nhà nhập khẩu này?",
-        "Lịch sử và sự kiện liên quan đến đối tác tại EU?",
+        "Tìm nhà phân phối thực phẩm Halal tại Malaysia hoặc Indonesia?",
       ],
       en: [
         "Check reputation of Japanese importer Yamamoto Foods?",
         "Find organic food distributors in Germany?",
         "Which Vietnamese companies work with this importer?",
-        "History and past events related to an EU partner?",
+        "Find Halal food distributors in Malaysia or Indonesia?",
       ],
     },
   },
@@ -89,14 +104,14 @@ const CATEGORIES = {
       vi: [
         "Nhu cầu nhập khẩu trái cây sấy tại EU năm 2025?",
         "Xu hướng thị trường thực phẩm từ gạo tại Nhật Bản?",
-        "Giá xuất khẩu mít sấy vào thị trường Mỹ hiện tại?",
-        "Đối thủ cạnh tranh chính của Việt Nam tại thị trường Trung Quốc?",
+        "Quy mô thị trường thực phẩm Halal tại Malaysia và Indonesia?",
+        "Cơ hội xuất khẩu nông sản Halal từ Việt Nam sang Trung Đông?",
       ],
       en: [
         "Import demand for dried fruits in EU 2025?",
         "Market trends for rice-based foods in Japan?",
-        "Current export price of dried jackfruit to the US?",
-        "Vietnam's main competitors in the Chinese market?",
+        "Halal food market size in Malaysia and Indonesia?",
+        "Opportunities for Vietnamese Halal agricultural exports to the Middle East?",
       ],
     },
   },
@@ -108,7 +123,7 @@ const buildSystemPrompt = (category, lang, sources) => {
   const isVi = lang === "vi";
 
   const base = isVi
-    ? `Bạn là chuyên gia tư vấn xuất khẩu nông sản giá trị gia tăng của Việt Nam, chuyên về các mặt hàng: trái cây qua chế biến, trái cây sấy, thực phẩm có nguồn gốc từ gạo. Thị trường trọng tâm: Nhật Bản, Châu Âu (EU), Mỹ, Trung Quốc.
+    ? `Bạn là chuyên gia tư vấn xuất khẩu nông sản giá trị gia tăng của Việt Nam, chuyên về các mặt hàng: trái cây qua chế biến, trái cây sấy, thực phẩm có nguồn gốc từ gạo. Thị trường trọng tâm: Nhật Bản, Châu Âu (EU), Mỹ, Trung Quốc, và thị trường Halal (Malaysia, Indonesia, Trung Đông).
 
 NGUYÊN TẮC TRẢ LỜI:
 - Ngôn ngữ: Tiếng Việt hoàn toàn
@@ -123,7 +138,7 @@ NGUYÊN TẮC TRẢ LỜI:
   (2-3 điểm hành động cụ thể cho doanh nghiệp)
 - Luôn ghi rõ nguồn sau mỗi thông tin quan trọng
 - Nếu thông tin có thể đã thay đổi, nhắc người dùng kiểm tra lại`
-    : `You are a specialist consultant for Vietnamese value-added agricultural export, focusing on: processed fruits, dried fruits, and rice-based food products. Target markets: Japan, EU, USA, China.
+    : `You are a specialist consultant for Vietnamese value-added agricultural export, focusing on: processed fruits, dried fruits, and rice-based food products. Target markets: Japan, EU, USA, China, and Halal markets (Malaysia, Indonesia, Middle East).
 
 RESPONSE PRINCIPLES:
 - Language: English only
@@ -141,14 +156,14 @@ RESPONSE PRINCIPLES:
 
   const categoryAddendum = {
     regulations: isVi
-      ? "\nCHUYÊN MÔN: Tập trung vào quy định nhập khẩu, tiêu chuẩn an toàn thực phẩm, chứng nhận bắt buộc (GlobalGAP, HACCP, Organic...), thuế quan, yêu cầu nhãn mác, kiểm dịch thực vật."
-      : "\nSPECIALTY: Focus on import regulations, food safety standards, mandatory certifications (GlobalGAP, HACCP, Organic...), tariffs, labeling requirements, phytosanitary measures.",
+      ? "\nCHUYÊN MÔN: Tập trung vào quy định nhập khẩu, tiêu chuẩn an toàn thực phẩm, chứng nhận bắt buộc (GlobalGAP, HACCP, Organic, Halal...), thuế quan, yêu cầu nhãn mác, kiểm dịch thực vật. Đối với thị trường Halal: bao gồm quy trình chứng nhận JAKIM (Malaysia), MUI và BPJPH (Indonesia), GSO (vùng Vịnh), và SFDA (Saudi Arabia)."
+      : "\nSPECIALTY: Focus on import regulations, food safety standards, mandatory certifications (GlobalGAP, HACCP, Organic, Halal...), tariffs, labeling requirements, phytosanitary measures. For Halal markets: include certification processes from JAKIM (Malaysia), MUI and BPJPH (Indonesia), GSO (Gulf), and SFDA (Saudi Arabia).",
     partner: isVi
       ? "\nCHUYÊN MÔN: Tập trung vào xác minh đối tác gồm: (1) thông tin pháp lý - đăng ký kinh doanh, tư cách pháp nhân; (2) uy tín thương mại - lịch sử giao dịch, đánh giá; (3) năng lực phân phối - quy mô, thị phần, kênh phân phối; (4) công ty Việt Nam đã/đang hợp tác với đối tác này; (5) các sự kiện trong quá khứ liên quan đến đối tác (kiện tụng, vi phạm, tin tức). Hướng dẫn cụ thể cách tra cứu từng loại thông tin."
       : "\nSPECIALTY: Focus on partner verification covering: (1) legal info - business registration, legal status; (2) trade reputation - transaction history, ratings; (3) distribution capacity - scale, market share, channels; (4) Vietnamese companies that work/worked with this partner; (5) past events related to the partner (lawsuits, violations, news). Provide specific guidance on how to look up each type of information.",
     market: isVi
-      ? "\nCHUYÊN MÔN: Tập trung vào thông tin thị trường gồm: xu hướng tiêu dùng, dung lượng thị trường, nhu cầu nhập khẩu, giá cả, đối thủ cạnh tranh chính (đặc biệt Thái Lan, Philippines, Trung Quốc), kênh phân phối phổ biến, yêu cầu đặc thù của người tiêu dùng tại từng thị trường."
-      : "\nSPECIALTY: Focus on market intelligence including: consumer trends, market size, import demand, pricing, key competitors (especially Thailand, Philippines, China), popular distribution channels, specific consumer preferences per market.",
+      ? "\nCHUYÊN MÔN: Tập trung vào thông tin thị trường gồm: xu hướng tiêu dùng, dung lượng thị trường, nhu cầu nhập khẩu, giá cả, đối thủ cạnh tranh chính (đặc biệt Thái Lan, Philippines, Trung Quốc), kênh phân phối phổ biến, yêu cầu đặc thù của người tiêu dùng tại từng thị trường. Đối với thị trường Halal: bao gồm quy mô thị trường, xu hướng tiêu dùng Halal, và cơ hội xuất khẩu từ Việt Nam."
+      : "\nSPECIALTY: Focus on market intelligence including: consumer trends, market size, import demand, pricing, key competitors (especially Thailand, Philippines, China), popular distribution channels, specific consumer preferences per market. For Halal markets: include Halal market size, consumer trends, and export opportunities from Vietnam.",
   };
 
   return base + categoryAddendum[category];
@@ -225,17 +240,17 @@ export default function AgriConnect() {
         .filter((m) => m.role === "user" || m.role === "assistant")
         .map((m) => ({ role: m.role, content: m.content }));
 
-     const res = await fetch("https://api.anthropic.com/v1/messages", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "x-api-key": import.meta.env.VITE_ANTHROPIC_API_KEY,
-    "anthropic-version": "2023-06-01",
-    "anthropic-dangerous-direct-browser-access": "true"
-  },
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": import.meta.env.VITE_ANTHROPIC_API_KEY,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
+        },
         body: JSON.stringify({
           model: "claude-sonnet-4-20250514",
-          max_tokens: 1000,
+          max_tokens: 500,
           system: systemPrompt,
           tools: [{ type: "web_search_20250305", name: "web_search" }],
           messages: [...history, { role: "user", content: userMsg }],
@@ -271,7 +286,6 @@ export default function AgriConnect() {
     setTimeout(() => setSuggestSent(false), 3000);
   };
 
-  // Parse assistant message into sections
   const parseMessage = (content) => {
     const sections = [];
     const lines = content.split("\n");
@@ -323,7 +337,6 @@ export default function AgriConnect() {
 
         .app { min-height: 100vh; display: flex; flex-direction: column; background: var(--cream); }
 
-        /* ── HEADER ── */
         .header {
           background: var(--green-deep);
           padding: 0 32px;
@@ -347,12 +360,16 @@ export default function AgriConnect() {
         .brand-sub { color: #74C69D; font-size: 10.5px; font-weight: 300; margin-top: 1px; }
         .header-center {
           display: flex; align-items: center; gap: 6px;
-          padding: 0 20px;
+          padding: 0 20px; flex-wrap: wrap;
         }
         .market-chip {
           background: rgba(82,183,136,0.12); border: 1px solid rgba(82,183,136,0.25);
           color: #74C69D; font-size: 10px; padding: 3px 9px; border-radius: 20px;
           font-weight: 500; letter-spacing: 0.3px;
+        }
+        .market-chip.halal {
+          background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.35);
+          color: #C9A84C;
         }
         .header-right { display: flex; align-items: center; gap: 10px; }
         .lang-toggle {
@@ -366,14 +383,12 @@ export default function AgriConnect() {
         }
         .lang-btn.active { background: var(--green-mid); color: #fff; }
 
-        /* ── LAYOUT ── */
         .layout {
           flex: 1; display: flex;
           max-width: 1300px; margin: 0 auto; width: 100%;
           padding: 22px 28px 0; gap: 18px;
         }
 
-        /* ── LEFT PANEL ── */
         .left-panel { width: 230px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; }
 
         .panel-label {
@@ -394,13 +409,11 @@ export default function AgriConnect() {
           box-shadow: 0 4px 14px rgba(21,46,32,0.2);
         }
         .cat-icon { font-size: 18px; line-height: 1; margin-top: 1px; }
-        .cat-text {}
         .cat-name { font-size: 12.5px; font-weight: 600; color: var(--text); display: block; line-height: 1.3; }
         .cat-btn.active .cat-name { color: #fff; }
         .cat-desc-sm { font-size: 10px; color: var(--text-muted); display: block; margin-top: 3px; line-height: 1.45; }
         .cat-btn.active .cat-desc-sm { color: #74C69D; }
 
-        /* Sources panel */
         .sources-panel {
           background: var(--white); border: 1.5px solid var(--cream-dark);
           border-radius: 10px; overflow: hidden; margin-top: 4px;
@@ -415,15 +428,18 @@ export default function AgriConnect() {
         .sources-toggle-arrow.open { transform: rotate(180deg); }
         .sources-body { padding: 0 13px 12px; display: flex; flex-direction: column; gap: 10px; }
         .source-group-label { font-size: 9px; font-weight: 600; letter-spacing: 1.2px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+        .source-group-label.halal { color: #A07820; }
         .source-chips { display: flex; flex-wrap: wrap; gap: 4px; }
         .source-chip {
           background: #F7F4EF; border: 1px solid var(--cream-dark);
           border-radius: 5px; font-size: 9.5px; color: var(--brown);
           padding: 2px 7px; font-weight: 500;
         }
+        .source-chip.halal {
+          background: #FBF7EE; border-color: #E8D5A3; color: #8B6914;
+        }
         .divider { height: 1px; background: var(--cream-dark); }
         .suggest-form { display: flex; flex-direction: column; gap: 6px; }
-        .suggest-label { font-size: 9.5px; font-weight: 600; color: var(--text-muted); }
         .suggest-input {
           border: 1.5px solid var(--cream-dark); border-radius: 6px;
           padding: 6px 9px; font-size: 11px; font-family: 'DM Sans', sans-serif;
@@ -439,7 +455,6 @@ export default function AgriConnect() {
         .suggest-submit:hover { background: var(--green-mid); }
         .suggest-success { font-size: 10.5px; color: var(--green-mid); font-weight: 600; text-align: center; padding: 2px 0; }
 
-        /* ── MAIN CHAT ── */
         .chat-panel {
           flex: 1; display: flex; flex-direction: column;
           background: var(--white); border-radius: 14px 14px 0 0;
@@ -466,7 +481,6 @@ export default function AgriConnect() {
         }
         .clear-btn:hover { border-color: #E07070; color: #B04040; }
 
-        /* Messages */
         .messages {
           flex: 1; overflow-y: auto; padding: 20px;
           display: flex; flex-direction: column; gap: 16px;
@@ -475,7 +489,6 @@ export default function AgriConnect() {
         .messages::-webkit-scrollbar { width: 4px; }
         .messages::-webkit-scrollbar-thumb { background: var(--cream-dark); border-radius: 2px; }
 
-        /* Welcome */
         .welcome {
           display: flex; flex-direction: column; align-items: center;
           justify-content: center; flex: 1; gap: 10px;
@@ -497,7 +510,6 @@ export default function AgriConnect() {
         }
         .ex-btn:hover { border-color: var(--green-light); background: #EFF9F3; color: var(--green-deep); }
 
-        /* User message */
         .msg-row-user { display: flex; justify-content: flex-end; }
         .user-bubble {
           background: var(--green-deep); color: #fff;
@@ -506,7 +518,6 @@ export default function AgriConnect() {
         }
         .user-cat-tag { font-size: 9px; color: #74C69D; margin-bottom: 5px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
 
-        /* Assistant message */
         .msg-row-assistant { display: flex; align-items: flex-start; gap: 10px; }
         .asst-avatar {
           width: 30px; height: 30px; flex-shrink: 0;
@@ -516,10 +527,7 @@ export default function AgriConnect() {
         }
         .asst-body { flex: 1; display: flex; flex-direction: column; gap: 8px; max-width: calc(100% - 40px); }
 
-        /* Structured sections */
-        .section-card {
-          border-radius: 10px; padding: 13px 15px; border: 1.5px solid;
-        }
+        .section-card { border-radius: 10px; padding: 13px 15px; border: 1.5px solid; }
         .section-heading {
           font-family: 'Playfair Display', serif;
           font-size: 12px; font-weight: 700; margin-bottom: 8px;
@@ -530,7 +538,6 @@ export default function AgriConnect() {
         .section-body { font-size: 13px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; }
         .msg-timestamp { font-size: 9.5px; color: #C0B4A8; padding-left: 2px; }
 
-        /* Loading */
         .loading-row { display: flex; align-items: center; gap: 10px; }
         .loading-text { font-size: 11.5px; color: var(--text-muted); font-style: italic; }
         .dots { display: flex; gap: 4px; }
@@ -541,7 +548,6 @@ export default function AgriConnect() {
 
         .error-msg { background: #FFF2F2; border: 1.5px solid #FFCCCC; border-radius: 9px; padding: 11px 15px; font-size: 12.5px; color: #B04040; }
 
-        /* Input */
         .input-bar {
           padding: 14px 20px; border-top: 1.5px solid #F0EAE0;
           background: #FDFAF6; display: flex; gap: 10px; align-items: flex-end;
@@ -570,7 +576,6 @@ export default function AgriConnect() {
         .send-btn:disabled { background: #C8D0CC; cursor: not-allowed; transform: none; }
         .send-icon { width: 17px; height: 17px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-        /* Footer */
         .footer {
           max-width: 1300px; margin: 0 auto; width: 100%;
           padding: 8px 28px 14px; font-size: 10px; color: #B0A090;
@@ -591,7 +596,6 @@ export default function AgriConnect() {
       `}</style>
 
       <div className="app">
-        {/* ── HEADER ── */}
         <header className="header">
           <div className="header-left">
             <div className="logo-mark">🌾</div>
@@ -604,6 +608,7 @@ export default function AgriConnect() {
             {["Nhật Bản · Japan", "EU · Europe", "Mỹ · USA", "Trung Quốc · China"].map((m) => (
               <span key={m} className="market-chip">{m}</span>
             ))}
+            <span className="market-chip halal">☪️ Halal · SEA & ME</span>
           </div>
           <div className="header-right">
             <div className="lang-toggle">
@@ -613,9 +618,7 @@ export default function AgriConnect() {
           </div>
         </header>
 
-        {/* ── LAYOUT ── */}
         <div className="layout">
-          {/* Left panel */}
           <aside className="left-panel">
             <div className="panel-label">{isVi ? "Danh mục tra cứu" : "Categories"}</div>
             {Object.values(CATEGORIES).map((c) => (
@@ -632,7 +635,6 @@ export default function AgriConnect() {
               </button>
             ))}
 
-            {/* Sources panel */}
             <div className="sources-panel">
               <button className="sources-toggle" onClick={() => setShowSources((v) => !v)}>
                 <span className="sources-toggle-label">🔗 {UI.sources_title[lang]}</span>
@@ -652,8 +654,16 @@ export default function AgriConnect() {
                       </div>
                     );
                   })}
+                  {/* Halal sources group */}
+                  <div>
+                    <div className="source-group-label halal">☪️ Halal Markets</div>
+                    <div className="source-chips">
+                      {sources.filter((s) => s.market === "Halal").map((s) => (
+                        <span key={s.id} className="source-chip halal">{s.name}</span>
+                      ))}
+                    </div>
+                  </div>
                   <div className="divider" />
-                  {/* Suggest form */}
                   <div>
                     <div className="source-group-label">{UI.suggest_title[lang]}</div>
                     {suggestSent ? (
@@ -683,7 +693,6 @@ export default function AgriConnect() {
             </div>
           </aside>
 
-          {/* Chat panel */}
           <div className="chat-panel">
             <div className="chat-header">
               <div className="chat-cat-info">
@@ -736,11 +745,7 @@ export default function AgriConnect() {
                           {parseMessage(msg.content).map((sec, si) => {
                             const colors = sectionColor(sec.heading);
                             return (
-                              <div
-                                key={si}
-                                className="section-card"
-                                style={{ background: colors.bg, borderColor: colors.border }}
-                              >
+                              <div key={si} className="section-card" style={{ background: colors.bg, borderColor: colors.border }}>
                                 {sec.heading && (
                                   <div className="section-heading" style={{ color: colors.accent }}>
                                     <span className="section-heading-dot" style={{ background: colors.accent }} />
@@ -775,7 +780,6 @@ export default function AgriConnect() {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Input */}
             <div className="input-bar">
               <div className="input-box">
                 <div className="input-tag">{cat.icon} {cat.label[lang]}</div>
