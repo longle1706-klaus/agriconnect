@@ -656,10 +656,10 @@ export default function AgriConnect() {
                   })}
                   {/* Halal sources group */}
                   <div>
-                    <div className="source-group-label halal">☪️ Halal Markets</div>
+                    <div className="source-group-label">☪️ Halal Markets</div>
                     <div className="source-chips">
                       {sources.filter((s) => s.market === "Halal").map((s) => (
-                        <span key={s.id} className="source-chip halal">{s.name}</span>
+                        <span key={s.id} className="source-chip">{s.name}</span>
                       ))}
                     </div>
                   </div>
