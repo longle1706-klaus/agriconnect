@@ -608,7 +608,7 @@ export default function AgriConnect() {
             {["Nhật Bản · Japan", "EU · Europe", "Mỹ · USA", "Trung Quốc · China"].map((m) => (
               <span key={m} className="market-chip">{m}</span>
             ))}
-            <span className="market-chip halal">☪️ Halal · SEA & ME</span>
+            <span className="market-chip">☪️ Halal · SEA & ME</span>
           </div>
           <div className="header-right">
             <div className="lang-toggle">
