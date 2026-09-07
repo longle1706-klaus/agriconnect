@@ -287,22 +287,32 @@ export default function AgriConnect() {
   };
 
   const parseMessage = (content) => {
-    const sections = [];
-    const lines = content.split("\n");
-    let current = null;
-    for (const line of lines) {
-      if (line.startsWith("## ")) {
-        if (current) sections.push(current);
-        current = { heading: line.replace("## ", ""), body: [] };
-      } else if (current) {
-        current.body.push(line);
-      } else {
-        sections.push({ heading: null, body: [line] });
-      }
+  const sections = [];
+  const lines = content.split("\n");
+  let current = null;
+  for (const line of lines) {
+    if (line.startsWith("## ")) {
+      if (current) sections.push(current);
+      current = { heading: line.replace(/^##+ /, ""), body: [] };
+    } else if (line.startsWith("# ") || line.startsWith("### ")) {
+      if (current) sections.push(current);
+      current = { heading: line.replace(/^##+ /, "").replace(/^# /, ""), body: [] };
+    } else if (current) {
+      current.body.push(line);
+    } else {
+      sections.push({ heading: null, body: [line] });
     }
-    if (current) sections.push(current);
-    return sections.length > 0 ? sections : [{ heading: null, body: lines }];
-  };
+  }
+  if (current) sections.push(current);
+  return sections.length > 0 ? sections : [{ heading: null, body: lines }];
+};
+
+const renderText = (text) => {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>")
+    .replace(/`(.+?)`/g, "<code style='background:#F0EAE0;padding:1px 5px;border-radius:3px;font-size:12px'>$1</code>");
+};
 
   const sectionColor = (heading) => {
     if (!heading) return { bg: "#F7F4EF", border: "#E4DDD4", accent: "#8B7355" };
@@ -335,7 +345,7 @@ export default function AgriConnect() {
           --white: #FDFAF6;
         }
 
-        .app { min-height: 100vh; display: flex; flex-direction: column; background: var(--cream); }
+        .app { height: 100vh; display: flex; flex-direction: column; background: var(--cream); overflow: hidden; }
 
         .header {
           background: var(--green-deep);
@@ -384,12 +394,13 @@ export default function AgriConnect() {
         .lang-btn.active { background: var(--green-mid); color: #fff; }
 
         .layout {
-          flex: 1; display: flex;
-          max-width: 1300px; margin: 0 auto; width: 100%;
-          padding: 22px 28px 0; gap: 18px;
-        }
+  flex: 1; display: flex;
+  max-width: 1300px; margin: 0 auto; width: 100%;
+  padding: 22px 28px 0; gap: 18px;
+  min-height: 0; overflow: hidden;
+}
 
-        .left-panel { width: 230px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; }
+       .left-panel { width: 230px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
 
         .panel-label {
           font-size: 9px; font-weight: 600; letter-spacing: 1.8px;
@@ -482,10 +493,10 @@ export default function AgriConnect() {
         .clear-btn:hover { border-color: #E07070; color: #B04040; }
 
         .messages {
-          flex: 1; overflow-y: auto; padding: 20px;
-          display: flex; flex-direction: column; gap: 16px;
-          min-height: 380px; max-height: 520px;
-        }
+  flex: 1; overflow-y: auto; padding: 20px;
+  display: flex; flex-direction: column; gap: 16px;
+  min-height: 0;
+}
         .messages::-webkit-scrollbar { width: 4px; }
         .messages::-webkit-scrollbar-thumb { background: var(--cream-dark); border-radius: 2px; }
 
@@ -752,9 +763,11 @@ export default function AgriConnect() {
                                     {sec.heading}
                                   </div>
                                 )}
-                                <div className="section-body" style={{ color: "#2A2A2A" }}>
-                                  {sec.body.join("\n")}
-                                </div>
+                                <div
+  className="section-body"
+  style={{ color: "#2A2A2A" }}
+  dangerouslySetInnerHTML={{ __html: renderText(sec.body.join("\n")) }}
+/>
                               </div>
                             );
                           })}
